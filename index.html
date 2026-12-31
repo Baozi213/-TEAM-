@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0no1dZi5UK8M/mx4cDBt9sBJJrckxxf7Yf5Fc5rE3EM='; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TLQ0kr8J9ghDe6s5BMKBELH44/FMQ57/BbYPv0obFgw='; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -118,7 +118,7 @@ dialog.big{margin:auto;height:100dvh;width:100vw;padding:12px}.big img{display:b
   <div class="hero"><h1>蔡科森TEAM<br>待辦工作事項</h1></div>
   <div class="lbox">
     <form id="fmail"><h2>用 EMAIL 登入</h2><label for="lmail">你的 EMAIL</label><input id="lmail" type="email" autocomplete="email" required><button class="btn main">登入</button></form>
-    <form id="fname" hidden><h2>第一次使用，請填姓名</h2><label for="lname">同事看到的名字</label><input id="lname" maxlength="40" autocomplete="name" required><button class="btn main">開始使用</button></form>
+    <form id="fname" hidden><h2>第一次使用，請填使用者名稱</h2><label for="lname">同事看到的名字</label><input id="lname" maxlength="40" autocomplete="name" required><button class="btn main">開始使用</button></form>
     <p class="err" id="lerr" role="alert"></p>
   </div>
 </div>
@@ -384,10 +384,12 @@ function form(t) {
 }
 function members() {
   show(head('管理成員') + `<div class="db"><form class="fm" id="mf"><label for="ma">加入同事的 EMAIL</label><textarea id="ma" placeholder="可以一次貼很多個，用逗號或換行分開"></textarea><p class="err" role="alert"></p><button class="btn main">加入名單</button><p class="dim">加入後把網址傳給同事，他們用這個 EMAIL 就能登入。系統不會自動寄邀請信。</p></form>
-  <ul class="mb">${S.users.filter(u => !u.off).map(u => `<li><div><b>${esc(u.name)}</b>${u.admin ? ' <span class="st doing">管理者</span>' : ''}<p class="dim">${esc(u.email)}${u.named ? '' : '，還沒登入過'}</p></div>${u.id === S.me ? '' : `<div class="acts"><button class="lk" data-adm="${u.id}" data-to="${u.admin ? '' : 1}">${u.admin ? '取消管理者' : '設為管理者'}</button><button class="lk red" data-off="${u.id}">移除</button></div>`}</li>`).join('')}</ul></div>`, {kind: 'members'});
+  <ul class="mb">${S.users.filter(u => !u.off).map(u => `<li><div><b>${esc(u.name)}</b>${u.admin ? ' <span class="st doing">管理者</span>' : ''}<p class="dim">${esc(u.email)}${u.named ? '' : '，還沒設定名稱'}</p></div><div class="acts"><button class="lk" data-nm="${u.id}">修改名稱</button>${u.id === S.me ? '' : `<button class="lk" data-adm="${u.id}" data-to="${u.admin ? '' : 1}">${u.admin ? '取消管理者' : '設為管理者'}</button><button class="lk red" data-off="${u.id}">移除</button>`}</div></li>`).join('')}</ul></div>`, {kind: 'members'});
   $('#mf').onsubmit = e => { e.preventDefault(); const l = $('#ma').value.split(/[,，;；、\s]+/).filter(Boolean); if (!l.length) return; busy($('#mf .main'), '加入中…', () => act({act: 'members', add: l})).then(() => { members(); toast('已加入名單'); }, x => $('#mf .err').textContent = x.message); };
   $('.mb').onclick = async e => {
-    const b = e.target.closest('button'); if (!b) return; const id = +(b.dataset.adm || b.dataset.off), off = !!b.dataset.off;
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.nm) { const i = +b.dataset.nm, n = await ask('使用者名稱', '儲存', nm(i)); if (n?.trim()) busy(b, '儲存中…', () => act({act: 'name', id: i, name: n})).then(() => { members(); toast('名稱已更新'); }, x => toast(x.message)); return; }
+    const id = +(b.dataset.adm || b.dataset.off), off = !!b.dataset.off;
     if (off && !await ask(`移除 ${nm(id)}？對方會立刻被登出，以前的工作紀錄會保留。`, '移除')) return;
     busy(b, '處理中…', () => act({act: 'members', id, off, admin: !!b.dataset.to})).then(() => { members(); toast('已更新'); }, x => toast(x.message));
   };
@@ -399,13 +401,13 @@ function drawNotes() {
 }
 function pop(id) { for (const [p, b] of [['notes', 'bell'], ['menu', 'who']]) { const o = p === id && $('#' + p).hidden; $('#' + p).hidden = !o; $('#' + b).setAttribute('aria-expanded', o); } }
 $('#bell').onclick = () => { drawNotes(); pop('notes'); };
-$('#who').onclick = () => { $('#menu').innerHTML = `<h2>${esc(nm(S.me))}</h2><p class="dim">${esc(user(S.me).email)}</p>${S.admin ? '<button class="btn" data-m="members">管理成員</button>' : ''}<button class="btn" data-m="name">修改姓名</button><button class="btn" data-m="out">登出</button>`; pop('menu'); };
+$('#who').onclick = () => { $('#menu').innerHTML = `<h2>${esc(nm(S.me))}</h2><p class="dim">${esc(user(S.me).email)}</p>${S.admin ? '<button class="btn" data-m="members">管理成員</button>' : ''}<button class="btn" data-m="name">修改使用者名稱</button><button class="btn" data-m="out">登出</button>`; pop('menu'); };
 $('#menu').onclick = async e => {
   const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return; pop();
   try {
     if (m === 'members') members();
     if (m === 'out') { await api('logout').catch(() => {}); S = null; mem.set(''); got.clear(); showLogin(); }
-    if (m === 'name') { const n = await ask('同事看到的名字', '儲存', nm(S.me)); if (n?.trim()) { await act({act: 'name', name: n}); toast('姓名已更新'); } }
+    if (m === 'name') { const n = await ask('同事看到的名字', '儲存', nm(S.me)); if (n?.trim()) { await act({act: 'name', name: n}); toast('名稱已更新'); } }
   } catch (x) { toast(x.message); }
 };
 document.addEventListener('click', e => {
