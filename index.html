@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/KFpSRSvMNlf/PVnWIlst2U2dXRkQZm/YSgjlcjDU80='; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>蔡科森TEAM待辦工作事項</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceff4);--dim:light-dark(#525a68,#a4adbb);--line:light-dark(#d5dae2,#303845);--soft:light-dark(#f1f3f7,#1a2029);
+  --blue:light-dark(#0b4f8a,#86c0f2);--fill:light-dark(#0b4f8a,#14609f);--red:light-dark(#b50f1c,#ff9a94);--redbg:light-dark(#fdeaea,#431a1d);
+  --ok:light-dark(#0c6a45,#74d3a6);--okbg:light-dark(#e3f4ec,#14372a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Microsoft JhengHei UI","PingFang TC","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a{color:var(--blue);text-underline-offset:3px;overflow-wrap:anywhere}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:nowrap}
+.btn:hover{background:var(--soft)}.btn.main{background:var(--fill);border-color:var(--fill);color:#fff;font-weight:700}.btn.main:hover{filter:brightness(1.12)}
+.btn:disabled{opacity:.5;cursor:default}
+.lk{border:0;background:none;padding:0;min-height:44px;color:var(--blue);text-decoration:underline;text-underline-offset:3px}.lk.red{color:var(--red)}
+input:not([type=checkbox],[type=radio],[type=file]),textarea,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid light-dark(#8b94a3,#5b6677);border-radius:6px;background:var(--bg)}
+textarea{min-height:92px;resize:vertical;display:block}
+label{font-weight:700}.err{color:var(--red);font-weight:700}
+
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.hero{background:#0b4f8a;color:#fff;display:flex;align-items:flex-end;padding:6vw 5vw}.hero h1{font-size:clamp(34px,4.6vw,60px);line-height:1.2}
+.lbox{align-self:center;padding:40px max(5vw,20px);max-width:560px;width:100%}
+.lbox form{display:grid;gap:12px}.lbox h2{font-size:26px}#lcode{font-size:26px;letter-spacing:.3em}
+.lbox .err{margin-top:12px}#demo{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}#demos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 12px;padding:12px max(3vw,16px);background:#0b4f8a;color:#fff}
+header h1{font-size:23px;line-height:1.25;margin-inline-end:auto}
+header :focus-visible{outline-color:#fff}
+header>.btn.main{background:#fff;color:#0b4f8a;border-color:#fff}
+.hb{min-height:44px;padding:0 12px;border:0;border-radius:6px;background:none;white-space:nowrap}.hb:hover{background:#ffffff24}
+#belln{display:inline-block;min-width:24px;padding:0 7px;border-radius:12px;background:#c1121f;line-height:24px;font-size:14px;text-align:center}
+.pop{position:absolute;top:calc(100% + 6px);right:max(3vw,16px);width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:14px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 32px #0005}
+.pop h2{font-size:18px}.pop .hd{display:flex;justify-content:space-between;align-items:center}
+.nt{display:block;width:100%;padding:10px;border:0;border-top:1px solid var(--line);background:none;text-align:start}.nt:hover{background:var(--soft)}
+.nt.new{background:light-dark(#e6f0f9,#17293a)}.nt p{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.nt small,.dim{color:var(--dim);font-size:14px}
+#menu .btn{width:100%;margin-top:8px}
+#offline{padding:10px max(3vw,16px);background:var(--redbg);color:var(--red);font-weight:700}
+
+main{padding:20px max(3vw,16px) 80px;max-width:1320px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}.bar input{flex:0 1 320px;width:auto}
+#tabs{display:flex;gap:20px}#tabs button{min-height:44px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--dim)}
+#tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--blue)}
+.cols,.item{display:grid;grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) 128px;gap:4px 18px}
+.cols{margin-top:18px;padding:8px 0;border-bottom:2px solid var(--ink);font-size:14px;font-weight:700}
+.item{padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.item h3{font-size:18px;line-height:1.4}.ti{border:0;background:none;padding:0;font-weight:700;text-align:start;overflow-wrap:anywhere}.ti:hover{text-decoration:underline;text-underline-offset:4px}
+.tick{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.tick i{width:26px;height:26px;border:2px solid var(--dim);border-radius:5px;display:grid;place-items:center}.tick:hover i{border-color:var(--ok);background:var(--okbg)}
+.tick svg{width:18px;fill:none;stroke:#fff;stroke-width:3;opacity:0}.done .tick i{background:#0c6a45;border-color:#0c6a45}.done .tick svg{opacity:1}
+.tick:disabled{cursor:default}.tick:disabled:hover i{background:none;border-color:var(--dim)}
+.done .ti{color:var(--dim)}
+.st{display:inline-block;padding:0 8px;border-radius:4px;font-size:14px;line-height:24px;font-weight:700;background:var(--soft)}
+.st.stuck,.st.urgent{background:var(--redbg);color:var(--red)}.st.doing{background:light-dark(#e2eef9,#17324b);color:var(--blue)}.st.done{background:var(--okbg);color:var(--ok)}
+.nx{white-space:pre-line;overflow-wrap:anywhere}.item .nx{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.late{color:var(--red);font-weight:700}
+.nb{border:0;background:none;padding:0;text-align:start;width:100%}.nb:hover .nx{text-decoration:underline;text-underline-offset:3px}
+details>summary{min-height:44px;padding:9px 0;font-weight:700;cursor:pointer}.old{margin-top:24px}
+.empty{padding:56px 0;text-align:center;color:var(--dim)}.empty .btn{margin-top:12px}
+
+dialog{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(660px,100vw);max-width:none;border:0;padding:0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0a0d12a0}
+.dh{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:16px 24px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dh .btn{flex:none}.dh h2{font-size:23px;line-height:1.35;overflow-wrap:anywhere;padding-top:4px}
+.db{padding:18px 24px 40px;display:grid;gap:22px}.db h3{font-size:17px;margin-bottom:6px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px}.facts dt{color:var(--dim)}.facts dd{overflow-wrap:anywhere}
+.box{padding:14px 16px;border-radius:8px;background:var(--soft)}.box.stuck{background:var(--redbg)}.box.done{background:var(--okbg)}
+.atts{display:grid;gap:8px;margin-top:8px}.atts:empty{display:none}.atts img{display:block;max-width:100%;max-height:260px;border-radius:6px;border:1px solid var(--line)}.atts audio{display:block;width:100%}
+.pics{display:flex;flex-wrap:wrap;gap:8px}
+.rep,.fm{display:grid;gap:12px}.rep{padding-top:18px;border-top:2px solid var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;margin:0;padding:0}.seg label{display:grid;place-items:center;min-height:48px;border:1px solid var(--line);border-radius:6px;text-align:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg label:has(:checked){background:var(--fill);border-color:var(--fill);color:#fff}.seg label:has([value=stuck]:checked){background:#b50f1c;border-color:#b50f1c}.seg label:has([value=done]:checked){background:#0c6a45;border-color:#0c6a45}
+.seg label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools .btn{padding:0 14px}.tools .rec{background:#b50f1c;border-color:#b50f1c;color:#fff}
+.lkrow{display:flex;gap:8px}.lkrow input{flex:1}
+.pend li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.pend .lk{flex:none}.pend span{overflow-wrap:anywhere}
+.comp.over textarea{outline:3px dashed var(--blue)}.comp{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.ppl label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;font-weight:400;cursor:pointer}.ppl label:has(:checked){background:light-dark(#e2eef9,#17324b);border-color:var(--blue);font-weight:700}
+.ppl input{width:18px;height:18px;accent-color:#0b4f8a}
+.hist li{padding:10px 0;border-top:1px solid var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:0 22px}
+.ml{padding:12px 0;border-top:1px solid var(--line)}.ml pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:6px 0 0}
+#toast{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 20px;border-radius:8px;background:var(--ink);color:var(--bg);max-width:calc(100vw - 32px)}
+
+@media(max-width:760px){
+  #login{grid-template-columns:1fr;grid-template-rows:auto 1fr}.hero{padding:40px 20px 28px}.lbox{align-self:start}
+  header{display:grid;grid-template-columns:auto auto minmax(0,1fr)}header h1{grid-column:1/-1;font-size:20px}#who{justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis}.hb{padding:0 8px}.item .due::before{content:"期限 ";color:var(--dim)}
+  .cols{display:none}#list{border-top:2px solid var(--ink);margin-top:14px}.item{grid-template-columns:44px minmax(0,1fr);gap:6px 10px}.item>*{grid-column:2}.item>.tick{grid-column:1;grid-row:1}
+  .bar input{flex:1 0 100%}.dh,.db{padding-inline:16px}.two{grid-template-columns:1fr}
+}
+
+#boot{min-height:60vh;display:grid;place-content:center;justify-items:center;gap:12px;font-size:20px}
+#mailow{padding:10px max(3vw,16px);background:var(--redbg);color:var(--red)}
+.pic{border:0;background:var(--soft);padding:0;border-radius:6px;min-width:120px;min-height:80px;max-width:100%}
+.atts .btn{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere;padding-block:8px}
+.fcard{display:flex;gap:14px;align-items:center;width:100%;max-width:440px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:start}.fcard:not(:disabled):hover{background:var(--soft)}.fcard:disabled{cursor:default}
+.ext{flex:none;display:grid;place-items:center;width:52px;height:60px;border-radius:6px;background:#525a68;color:#fff;font-weight:700;font-size:14px}.ext.pdf{background:#b50f1c}.ext.xls{background:#0c6a45}.ext.doc{background:#0b4f8a}.ext.ppt{background:#a8480b}.ext.zip{background:#6b4a8f}
+.fi2 b,.fi2 small{display:block;overflow-wrap:anywhere}.fi2 b{line-height:1.4}.fi2 small{color:var(--dim);font-size:14px}.fcard:not(:disabled) .go{color:var(--blue)}
+.acts2{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+dialog.ask{margin:auto;height:fit-content;width:min(420px,calc(100vw - 32px));padding:22px;border-radius:10px}.ask form{display:grid;gap:16px}
+dialog.big{margin:auto;height:100dvh;width:100vw;padding:12px}.big img{display:block;max-width:100%;margin:12px auto 0}
+.mb li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px;padding:10px 0;border-top:1px solid var(--line)}.mb p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="boot" role="status">載入中…</div>
+<div id="login" hidden>
+  <div class="hero"><h1>蔡科森TEAM<br>待辦工作事項</h1></div>
+  <div class="lbox">
+    <form id="fmail"><h2>用 EMAIL 登入</h2><label for="lmail">你的 EMAIL</label><input id="lmail" type="email" autocomplete="email" required><button class="btn main">取得驗證碼</button></form>
+    <form id="fcode" hidden><h2>輸入驗證碼</h2><p id="sentto"></p><label for="lcode">6 位數驗證碼</label><input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><button class="btn main">登入</button><button type="button" class="lk" id="back">換一個 EMAIL</button></form>
+    <form id="fname" hidden><h2>第一次使用，請填姓名</h2><label for="lname">同事看到的名字</label><input id="lname" maxlength="40" autocomplete="name" required><button class="btn main">開始使用</button></form>
+    <p class="err" id="lerr" role="alert"></p>
+  </div>
+</div>
+<div id="app" hidden>
+  <header>
+    <h1>蔡科森TEAM待辦工作事項</h1>
+    <button class="btn main" id="add">新增工作</button>
+    <button class="hb" id="bell" aria-expanded="false" aria-controls="notes">通知 <b id="belln" hidden></b></button>
+    <button class="hb" id="who" aria-expanded="false" aria-controls="menu"></button>
+    <div class="pop" id="notes" hidden></div>
+    <div class="pop" id="menu" hidden></div>
+  </header>
+  <p id="offline" role="alert" hidden>目前連不上伺服器，畫面可能不是最新的。</p>
+  <p id="mailow" hidden>今天的通知信額度快用完了，接下來的通知只會顯示在網頁裡，不會寄 EMAIL。</p>
+  <main>
+    <div class="bar"><div id="tabs" role="group" aria-label="工作範圍"></div><input id="q" type="search" placeholder="搜尋工作、人名、備註" aria-label="搜尋"></div>
+    <div id="list"></div>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+
+'use strict';
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const ST = {open: '未開始', doing: '進行中', stuck: '卡住', done: '已完成'}, SITE = '蔡科森TEAM待辦工作事項', MAXF = 30 * 1024 * 1024;
+const KIND = {new: '發起工作', doing: '回報進度', stuck: '回報卡住', done: '回覆完成', reopen: '重新開啟', edit: '修改內容', del: '刪除工作'};
+const SAFE = {png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', webm: 'audio/webm', m4a: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', aac: 'audio/aac'};
+const CHECK = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6"/></svg></i>';
+let S = null, tab = 'mine', q = '', view = null, comp = null, mail = '', tok = '', noMic = false, want = 0;
+const mem = {get() { try { return localStorage.getItem('teamtok') || ''; } catch { return tok; } }, set(v) { tok = v; try { v ? localStorage.setItem('teamtok', v) : localStorage.removeItem('teamtok'); } catch {} }};
+
+async function api(op, body) {
+  let r;
+  for (let n = ['ver', 'state', 'file'].includes(op) ? 2 : 1; n--;) {   /* 只有讀取才自動重試，送出不重試，免得重複建立 */
+    try {
+      const x = await fetch('https://script.google.com/macros/s/AKfycbxNYmC_WjaVz6fJa_tAlprp-6YtaKO92WxsbCXox82dxqTa4RhHS-mZtHJZT0uHuARS/exec', {method: 'POST', credentials: 'omit', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({call: op, tok, body: JSON.stringify(body || {})})});
+      r = JSON.parse(await x.text()); break;
+    } catch (e) { if (!n) throw new Error(e instanceof SyntaxError ? '伺服器沒有正常回應，請稍後再試' : '連不上伺服器，請檢查網路後再試一次'); await new Promise(k => setTimeout(k, 800)); }
+  }
+  if (r.auth) { mem.set(''); if (S) { S = null; shut(true); showLogin(); $('#lerr').textContent = '登入已過期，請重新登入'; } }
+  if (r.err) throw new Error(r.err);
+  return r;
+}
+const act = async o => { const r = await api('act', o); use(r.state); return r; };
+function toast(m) { const t = $('#toast'), d = [...document.querySelectorAll('dialog[open]')].pop(); (d || document.body).append(t); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4500); }
+const user = id => S.users.find(u => u.id === id) || {name: '已移除的使用者', email: ''}, nm = id => user(id).name;
+const task = id => S.tasks.find(t => t.id === id);
+const when = s => s ? s.slice(5, 16).replace('-', '/') : '';
+const URLS = new RegExp('https?:[/][/](?:(?!&#)[^\\s，。、）])+(?:&#38;(?:(?!&#)[^\\s，。、）])+)*', 'g');
+const rich = s => esc(s).replace(URLS, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const can = t => t.creator === S.me || t.assign.includes(S.me) || !t.assign.length;
+const busy = async (b, txt, fn) => { const o = b.textContent; b.disabled = true; b.textContent = txt; try { return await fn(); } finally { b.disabled = false; b.textContent = o; } };
+
+/* 頁面內的確認視窗 */
+function ask(msg, yes, value) {
+  return new Promise(done => {
+    const d = document.createElement('dialog'); d.className = 'ask'; const inp = value !== undefined;
+    d.innerHTML = `<form><label for="askv">${esc(msg)}</label>${inp ? `<input id="askv" maxlength="40" value="${esc(value)}">` : ''}<div class="acts2"><button type="button" class="btn">取消</button><button class="btn main">${esc(yes)}</button></div></form>`;
+    document.body.append(d); const end = v => { if (d.contains($('#toast'))) document.body.append($('#toast')); d.remove(); done(v); };
+    d.querySelector('button').onclick = () => end(null); d.oncancel = e => { e.preventDefault(); end(null); };
+    d.querySelector('form').onsubmit = e => { e.preventDefault(); end(inp ? d.querySelector('input').value : true); }; d.showModal();
+  });
+}
+
+/* ---------- 登入 ---------- */
+const step = id => { for (const f of ['fmail', 'fcode', 'fname']) $('#' + f).hidden = f !== id; $('#lerr').textContent = ''; $('#' + id + ' input').focus(); };
+function showLogin() { $('#boot').hidden = true; $('#login').hidden = false; $('#app').hidden = true; step('fmail'); }
+const lform = (id, txt, fn) => $(id).onsubmit = e => { e.preventDefault(); $('#lerr').textContent = ''; busy($(id + ' .main'), txt, fn).catch(x => $('#lerr').textContent = x.message); };
+lform('#fmail', '寄送中…', async () => { const r = await api('code', {email: $('#lmail').value}); mail = r.email; step('fcode'); $('#lcode').value = ''; $('#sentto').textContent = `驗證碼已寄到 ${mail}，10 分鐘內有效。沒收到的話，請看一下垃圾郵件。`; });
+lform('#fcode', '登入中…', async () => { const r = await api('login', {email: mail, code: $('#lcode').value}); mem.set(r.tok); await start(); });
+lform('#fname', '儲存中…', async () => { const r = await api('act', {act: 'name', name: $('#lname').value}); use(r.state); enter(); });
+$('#back').onclick = () => step('fmail');
+
+/* ---------- 清單 ---------- */
+function use(s) {
+  S = s; $('#offline').hidden = true; $('#mailow').hidden = !s.mailLow; if ($('#app').hidden) return; draw();
+  if (view?.kind === 'task') { if (!task(view.id)) { shut(true); toast('這筆工作已被刪除'); } else if (!dirty() && ![...$('#dlg').querySelectorAll('audio')].some(a => a.currentTime && !a.ended)) openTask(view.id, view.mode, true); }
+}
+async function load() { try { use(await api('state')); } catch (e) { if (S) $('#offline').hidden = false; throw e; } }
+let polling = false;
+async function poll() {
+  if (!S || document.hidden || polling || $('#app').hidden) return; polling = true;
+  try { const r = await api('ver'); if (S && r.ver !== S.ver) await load(); $('#offline').hidden = true; } catch { if (S) $('#offline').hidden = false; } finally { polling = false; }
+}
+function draw() {
+  const has = {mine: t => t.assign.includes(S.me), sent: t => t.creator === S.me, all: () => true};
+  $('#tabs').innerHTML = [['mine', '交給我的'], ['sent', '我發起的'], ['all', '全部']].map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${n} ${S.tasks.filter(t => t.status !== 'done' && has[k](t)).length}</button>`).join('');
+  const un = S.notifs.filter(n => !n.read).length; $('#belln').hidden = !un; $('#belln').textContent = un; $('#who').textContent = nm(S.me);
+  const k = q.trim().toLowerCase();
+  const hit = t => !k || [t.title, t.body, t.note, t.done_note, nm(t.creator), ...t.assign.map(nm), ...t.atts.map(a => a.name)].join('\n').toLowerCase().includes(k);
+  const ts = S.tasks.filter(t => has[tab](t) && hit(t)), rank = t => (t.status === 'stuck' ? 0 : t.priority === '急件' ? 1 : 2) + (t.due || '9999');
+  const on = ts.filter(t => t.status !== 'done').sort((a, b) => rank(a).localeCompare(rank(b))), off = ts.filter(t => t.status === 'done').sort((a, b) => b.done_at.localeCompare(a.done_at));
+  const keep = $('.old')?.open;
+  $('#list').innerHTML = (on.length ? '<div class="cols"><span>勾稽</span><span>工作</span><span>備註（進度／卡住原因）</span><span>期限</span></div>' + on.map(row).join('')
+    : `<div class="empty"><p>${k ? '找不到符合的工作' : tab === 'mine' ? '目前沒有交給你的工作' : '目前沒有未完成的工作'}</p><button class="btn" data-new>新增工作</button></div>`)
+    + (off.length ? `<details class="old" ${keep || k ? 'open' : ''}><summary>已完成 ${off.length} 筆</summary>${off.slice(0, 100).map(row).join('')}${off.length > 100 ? '<p class="dim">只列出最近 100 筆，較早的請用搜尋。</p>' : ''}</details>` : '');
+  if (!$('#notes').hidden) drawNotes();
+}
+function row(t) {
+  const d = t.status === 'done', late = !d && t.due && t.due < S.today, n = k => t.atts.filter(a => a.kind === k).length;
+  const at = [['link', '連結'], ['image', '圖片'], ['audio', '語音'], ['file', '檔案']].filter(([k]) => n(k)).map(([k, x]) => `${x} ${n(k)}`).join('、');
+  return `<div class="item ${t.status}"><button class="tick" data-open="${t.id}" data-mode="done" ${!d && !can(t) ? 'disabled title="只有發起人或負責人可以勾稽"' : ''} aria-label="${d ? '已完成，查看' : '回覆完成'}：${esc(t.title)}">${CHECK}</button>
+  <div><h3><button class="ti" data-open="${t.id}">${esc(t.title)}</button> ${t.priority === '急件' && !d ? '<span class="st urgent">急件</span>' : ''}</h3>
+  <p class="dim">發起人 ${esc(nm(t.creator))}，${d ? '完成者 ' + esc(nm(t.done_by)) : '負責人 ' + (t.assign.map(i => esc(nm(i))).join('、') || '未指定')}</p>${at ? `<p class="dim">附件：${at}</p>` : ''}</div>
+  <button class="nb" data-open="${t.id}" data-mode="doing"><span class="st ${t.status}">${ST[t.status]}</span>
+  <span class="nx">${esc(d ? t.done_note || t.note : t.note)}</span>${!d && t.note ? `<span class="dim">${esc(nm(t.note_by))}，${when(t.note_at)}</span>` : ''}</button>
+  <div>${d ? `<span class="dim">${when(t.done_at)} 完成</span>` : t.due ? `<span class="due ${late ? 'late' : ''}">${t.due.slice(5).replace('-', '/')}${late ? '，已逾期' : t.due === S.today ? '，今天到期' : ''}</span>` : '<span class="due dim">未設定</span>'}</div></div>`;
+}
+
+/* ---------- 讀取附件 ---------- */
+const got = new Map();
+function blobOf(id, name, thumb) {
+  const k = id + (thumb ? 't' : ''); if (got.has(k)) return got.get(k);
+  const p = api('file', {id, thumb}).then(r => { const s = atob(r.data), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    p.url = URL.createObjectURL(new Blob([b], {type: thumb ? 'image/jpeg' : SAFE[name.split('.').pop().toLowerCase()] || 'application/octet-stream'})); return p.url; });
+  p.catch(() => got.delete(k)); got.set(k, p); return p;
+}
+const dl = a => `<button type="button" class="lk" data-dl="${a.id}" data-n="${esc(a.name)}">下載語音</button> <span class="dim">下載期限：${when(a.exp)}</span>`;
+const TYPE = {pdf: 'pdf', xls: 'xls', xlsx: 'xls', xlsm: 'xls', csv: 'xls', doc: 'doc', docx: 'doc', ppt: 'ppt', pptx: 'ppt', ai: 'ppt', zip: 'zip', rar: 'zip', '7z': 'zip'};
+function card(a) {
+  const x = a.name.includes('.') ? a.name.split('.').pop().toLowerCase() : '';
+  return `<button type="button" class="fcard" ${a.moved ? 'disabled' : `data-dl="${a.id}"`} data-n="${esc(a.name)}"><span class="ext ${TYPE[x] || ''}" aria-hidden="true">${esc((x || '檔案').slice(0, 4).toUpperCase())}</span><span class="fi2"><b>${esc(a.name)}</b><small>檔案大小：${size(a.size)}</small><small>${a.moved ? '已超過 30 天下載期限' : '下載期限：' + when(a.exp)}</small>${a.moved ? '' : '<small class="go">點一下下載</small>'}</span></button>`;
+}
+function atts(list) {
+  const pics = list.filter(a => a.kind === 'image');
+  return `<div class="atts">${pics.length ? `<div class="pics">${pics.map(a => `<button type="button" class="pic" data-pic="${a.id}" data-n="${esc(a.name)}" ${a.moved ? 'data-moved' : ''}><img data-img="${a.id}" data-th="${a.thumb ? 1 : ''}" data-n="${esc(a.name)}" alt="${esc(a.name)}，點一下放大"></button>`).join('')}</div>` : ''}${list.filter(a => a.kind !== 'image').map(a => {
+    if (a.kind === 'link') return `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.name || a.url)}</a>`;
+    if (a.moved) return card(a);
+    const u = got.get(String(a.id))?.url;
+    if (a.kind === 'audio') return u ? `<div><span class="dim">${esc(a.name)}</span><audio controls src="${u}"></audio>${dl(a)}</div>` : `<div><button type="button" class="btn" data-play="${a.id}" data-n="${esc(a.name)}">播放 ${esc(a.name)}</button> ${dl(a)}</div>`;
+    return card(a);
+  }).join('')}</div>`;
+}
+function pics() {
+  $('#dlg').querySelectorAll('[data-img]').forEach(i => blobOf(i.dataset.img, i.dataset.n, !!i.dataset.th).then(u => i.src = u, () => i.replaceWith(i.dataset.n + '（圖片讀取失敗）')));
+}
+async function save(id, name) { const a = document.createElement('a'); a.href = await blobOf(id, name); a.download = name; document.body.append(a); a.click(); a.remove(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pic],[data-play],[data-dl]'); if (!b) return; const n = b.dataset.n, d = b.dataset;
+  if (d.dl) { const g = b.querySelector('.go') || b, o = g.textContent; b.disabled = true; g.textContent = '下載中，請稍等…'; save(d.dl, n).catch(x => toast(x.message)).then(() => { b.disabled = false; g.textContent = o; }); }
+  else if (d.play) busy(b, '讀取中…', () => blobOf(d.play, n)).then(u => { const a = document.createElement('audio'); a.controls = true; a.src = u; b.replaceWith(a); a.play().catch(() => {}); }, x => toast(x.message));
+  else if ('moved' in d) toast('原圖已超過 30 天下載期限，只留縮圖');
+  else { toast('讀取原圖中…'); blobOf(d.pic, n).then(u => {
+    $('#toast').hidden = true; const g = document.createElement('dialog'); g.className = 'big'; g.innerHTML = `<div class="acts2"><button type="button" class="btn">關閉</button><button type="button" class="btn">下載原圖</button></div><img src="${u}" alt="${esc(n)}">`;
+    const end = () => { if (g.contains($('#toast'))) document.body.append($('#toast')); g.remove(); }, [c, s] = g.querySelectorAll('button'); c.onclick = end; s.onclick = () => save(d.pic, n); g.oncancel = v => { v.preventDefault(); end(); }; document.body.append(g); g.showModal();
+  }, x => toast(x.message)); }
+});
+
+/* ---------- 附件編輯器 ---------- */
+const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = no; r.readAsDataURL(f); });
+async function shrink(f) {
+  const u = URL.createObjectURL(f);
+  try { const i = new Image(); i.src = u; await i.decode(); const k = Math.min(1, 900 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, i.naturalWidth * k); c.height = Math.max(1, i.naturalHeight * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); return await b64(await new Promise(r => c.toBlob(r, 'image/jpeg', .8))); } catch { return ''; } finally { URL.revokeObjectURL(u); }
+}
+function composer(box, ta) {
+  const items = []; let up = 0, rec = null, stream = null, dead = false, line = Promise.resolve();
+  box.insertAdjacentHTML('beforeend', `<div class="tools"><button type="button" class="btn" data-c="link">加連結</button><button type="button" class="btn" data-c="image">加圖片</button><button type="button" class="btn" data-c="file">加檔案</button><button type="button" class="btn" data-c="rec">加語音</button>
+    <input type="file" class="fi" accept="image/*" multiple hidden aria-label="選擇圖片"><input type="file" class="ff" multiple hidden aria-label="選擇檔案"><input type="file" class="fa" accept="audio/*,.m4a,.mp3,.wav,.aac" multiple hidden aria-label="選擇語音"></div>
+    <div class="lkrow" hidden><input type="text" inputmode="url" placeholder="貼上網址" aria-label="網址"><button type="button" class="btn" data-c="addlink">加入</button></div><ul class="pend"></ul><p class="dim">圖片或檔案也可以直接貼上、拖進文字框，每個上限 30 MB，保留 30 天。</p>`);
+  const el = s => box.querySelector(s);
+  const paint = () => el('.pend').innerHTML = items.map((a, i) => `<li><span>${esc(a.name || a.url)} <small class="dim">${a.wait ? '上傳中…' : a.size ? size(a.size) : ''}</small></span><button type="button" class="lk" data-rm="${i}">移除</button></li>`).join('');
+  const put = f => {
+    const a = {name: f.name || '貼上的圖片.png', wait: true, size: f.size}; if (f.size > MAXF) return toast(a.name + ' 超過 30 MB'); if (!f.size) return toast(a.name + ' 是空的檔案');
+    items.push(a); up++; paint();
+    line = line.then(async () => {
+      if (dead || !items.includes(a)) return;
+      const img = /^image/.test(SAFE[a.name.split('.').pop().toLowerCase()] || ''); Object.assign(a, await api('upload', {name: a.name, data: await b64(f), thumb: img ? await shrink(f) : ''}), {wait: false});
+    }).catch(x => { const i = items.indexOf(a); if (i >= 0) { items.splice(i, 1); toast(a.name + '：' + (x.message || '讀取失敗')); } }).then(() => { up--; paint(); });
+  };
+  const addLink = () => {
+    const i = el('.lkrow input'); let u = i.value.trim(); if (!u) return true; if (!/^https?:/i.test(u)) u = 'https:/' + '/' + u;
+    try { if (/\s/.test(u)) throw 0; new URL(u); } catch { toast('網址格式不對'); i.focus(); return false; }
+    items.push({url: u}); i.value = ''; el('.lkrow').hidden = true; paint(); return true;
+  };
+  const record = async b => {
+    if (rec) return rec.stop();
+    if (noMic || !navigator.mediaDevices || !window.MediaRecorder) return el('.fa').click();
+    try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch { noMic = true; toast('無法使用麥克風。請允許這個網頁使用麥克風，或再按一次「加語音」選擇錄音檔'); return; }
+    if (dead) return stream.getTracks().forEach(t => t.stop());
+    const r = rec = new MediaRecorder(stream), parts = [], t0 = Date.now();
+    const show = () => { const s = Math.floor((Date.now() - t0) / 1000); b.textContent = `停止錄音 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }; show(); b.classList.add('rec'); const iv = setInterval(show, 500);
+    r.ondataavailable = e => parts.push(e.data);
+    r.onstop = () => {
+      clearInterval(iv); stream.getTracks().forEach(t => t.stop()); rec = null; b.textContent = '加語音'; b.classList.remove('rec'); if (dead) return;
+      const d = new Date(), p = n => String(n).padStart(2, '0'), ext = r.mimeType.includes('mp4') ? 'm4a' : r.mimeType.includes('ogg') ? 'ogg' : 'webm';
+      put(new File(parts, `語音 ${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`));
+    }; r.start();
+  };
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-c],[data-rm]'); if (!b) return; if (b.dataset.rm) { items.splice(+b.dataset.rm, 1); return paint(); }
+    ({link: () => { el('.lkrow').hidden = false; el('.lkrow input').focus(); }, addlink: addLink, image: () => el('.fi').click(), file: () => el('.ff').click(), rec: () => record(b)})[b.dataset.c]();
+  });
+  el('.lkrow input').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addLink(); } };
+  for (const c of ['.fi', '.ff', '.fa']) el(c).onchange = e => { [...e.target.files].forEach(put); e.target.value = ''; };
+  ta.addEventListener('paste', e => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); f.forEach(put); } });
+  box.ondragover = e => { e.preventDefault(); box.classList.add('over'); }; box.ondragleave = () => box.classList.remove('over');
+  box.ondrop = e => { e.preventDefault(); box.classList.remove('over'); [...e.dataTransfer.files].forEach(put); };
+  return {items, busy: () => up > 0 || !!rec, kill() { dead = true; if (rec) rec.stop(); },
+    ready() { if (rec) { toast('請先停止錄音'); return false; } if (up) { toast('附件還在上傳，請稍等'); return false; } return el('.lkrow').hidden || addLink(); },
+    out: () => items.map(a => a.url ? {url: a.url} : {id: a.id})};
+}
+
+/* ---------- 右側面板 ---------- */
+const mark = id => history.replaceState(null, '', id ? '?t=' + id : location.pathname);
+function show(html, v) { comp?.kill(); comp = null; view = v; const d = $('#dlg'); if (d.contains($('#toast'))) document.body.append($('#toast')); d.innerHTML = html; if (!d.open) d.showModal(); }
+const snap = () => JSON.stringify([...$('#dlg').querySelectorAll('input:not([type=file]):not([name=mode]),textarea,select')].map(i => i.type === 'checkbox' ? i.checked : i.value));
+const dirty = () => !!view && ['task', 'form'].includes(view.kind) && (view.sending || snap() !== view.base || !!comp?.items.length || !!comp?.busy());
+function shut(force) {
+  if (!force && view?.sending) return toast('正在送出，請稍等');
+  if (!force && dirty()) return ask('還沒送出的內容會消失，確定要關閉嗎？', '關閉').then(y => y && shut(true));
+  document.body.append($('#toast')); comp?.kill(); comp = null; if (view?.kind === 'task') mark(); view = null; if ($('#dlg').open) $('#dlg').close();
+}
+$('#dlg').addEventListener('cancel', e => { if (e.target === $('#dlg')) { e.preventDefault(); shut(); } });
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg') || e.target.closest('[data-shut]')) shut(); });
+const head = t => `<div class="dh"><h2 id="dt">${t}</h2><button type="button" class="btn" data-shut>關閉</button></div>`;
+function openTask(id, mode, quiet) {
+  const t = task(id); if (!t) return toast('找不到這筆工作，可能已被刪除');
+  const d = t.status === 'done', own = t.creator === S.me, first = t.updates.filter(u => ['new', 'edit'].includes(u.kind)).map(u => u.id), sc = quiet ? $('#dlg').scrollTop : 0; mode = mode || 'doing';
+  show(head(esc(t.title)) + `<div class="db">
+  <dl class="facts"><dt>狀態</dt><dd><span class="st ${t.status}">${ST[t.status]}</span> ${t.priority === '急件' ? '<span class="st urgent">急件</span>' : ''}</dd><dt>發起人</dt><dd>${esc(nm(t.creator))}</dd>
+  <dt>負責人</dt><dd>${t.assign.map(i => esc(nm(i))).join('、') || '未指定，任何人都可以處理'}</dd>${d ? `<dt>完成者</dt><dd>${esc(nm(t.done_by))}，${when(t.done_at)}</dd>` : ''}<dt>期限</dt><dd>${t.due ? t.due.replace(/-/g, '/') : '未設定'}</dd></dl>
+  ${t.body || t.atts.some(a => first.includes(a.upd)) ? `<section><h3>工作內容</h3><p class="nx">${rich(t.body)}</p>${atts(t.atts.filter(a => first.includes(a.upd)))}</section>` : ''}
+  ${d ? `<section class="box done"><h3>完成回覆</h3><p class="nx">${rich(t.done_note) || '已勾稽完成，沒有填寫說明。'}</p></section>` : ''}
+  ${t.note ? `<section class="box ${t.status === 'stuck' ? 'stuck' : ''}"><h3>備註</h3><p class="nx">${rich(t.note)}</p><p class="dim">${esc(nm(t.note_by))}，${when(t.note_at)}</p></section>` : ''}
+  ${!d && can(t) ? `<form class="rep" id="rep"><h3>回報</h3><fieldset class="seg" aria-label="回報類型">${[['doing', '備註進度'], ['stuck', '卡住了'], ['done', '勾稽完成']].map(([k, n]) => `<label><input type="radio" name="mode" value="${k}" ${k === mode ? 'checked' : ''}>${n}</label>`).join('')}</fieldset>
+    <div class="comp"><label for="rt" id="rl"></label><textarea id="rt"></textarea></div><p class="err" role="alert"></p><button class="btn main"></button></form>` : ''}
+  <section><h3>處理紀錄</h3><ol class="hist">${[...t.updates].reverse().map(u => `<li><b>${esc(nm(u.user))}</b> ${KIND[u.kind]} <span class="dim">${when(u.at)}</span>${u.text ? `<p class="nx">${rich(u.text)}</p>` : ''}${first.includes(u.id) ? '' : atts(t.atts.filter(a => a.upd === u.id))}</li>`).join('')}</ol></section>
+  <div class="acts">${d && (own || t.done_by === S.me) ? '<button class="lk" id="reo">重新開啟這筆工作</button>' : ''}${own && !d ? '<button class="lk" id="ed">修改工作</button>' : ''}${own ? '<button class="lk red" id="del">刪除工作</button>' : ''}</div></div>`, {kind: 'task', id, mode});
+  $('#dlg').scrollTop = sc; if (!quiet) mark(id); pics(); const f = $('#rep');
+  if (f) {
+    const to = own ? '負責人' : nm(t.creator), quietly = own && !t.assign.some(i => i !== S.me), lab = () => {
+      const m = view.mode = f.mode.value; $('#rl').textContent = {doing: '目前進度', stuck: '卡住的原因，需要誰協助', done: '完成說明（可不填）'}[m];
+      f.querySelector('.btn.main').textContent = {doing: '送出備註', stuck: '回報卡住', done: '確認完成'}[m] + (quietly ? '' : `，並通知${to}`);
+    };
+    f.addEventListener('change', e => e.target.name === 'mode' && lab()); comp = composer(f.querySelector('.comp'), $('#rt')); lab();
+    f.onsubmit = e => { e.preventDefault(); const m = f.mode.value; submit(f, () => ({act: m, id, text: $('#rt').value}), {doing: '備註已送出', stuck: '已回報卡住', done: '已勾稽完成'}[m]); };
+    if (!quiet && mode === 'done') { f.scrollIntoView({block: 'center'}); $('#rt').focus({preventScroll: true}); }
+  }
+  view.base = snap();
+  const on = (s, fn) => { const b = $(s); if (b) b.onclick = () => fn(b).catch(x => toast(x.message)); };
+  on('#reo', async b => { await busy(b, '處理中…', () => act({act: 'reopen', id})); toast('已重新開啟'); });
+  on('#ed', async () => { if (!dirty() || await ask('回報欄還沒送出的內容會消失，確定要修改工作嗎？', '修改工作')) form(t); });
+  on('#del', async b => { if (await ask(`確定刪除「${t.title}」？刪除後所有人都看不到。`, '刪除')) await busy(b, '刪除中…', async () => { const r = await api('act', {act: 'del', id}); shut(true); use(r.state); toast('已刪除'); }); });
+  if (S.notifs.some(n => n.task === id && !n.read)) { S.notifs.forEach(n => { if (n.task === id) n.read = 1; }); draw(); api('act', {act: 'read', task: id}).then(r => { if (S) S.ver = r.state.ver; }).catch(() => {}); }
+}
+async function submit(f, data, ok) {
+  const er = f.querySelector('.err'), b = f.querySelector('.btn.main'); er.textContent = ''; if (!comp.ready()) return;
+  const v = view; v.sending = true;
+  try { const r = await busy(b, '送出中…', () => api('act', {...data(), atts: comp.out()})); v.sending = false; shut(true); use(r.state); if (task(r.id)) openTask(r.id); toast(ok); }
+  catch (x) { v.sending = false; er.textContent = x.message; }
+}
+function form(t) {
+  const live = S.users.filter(u => !u.off || t?.assign.includes(u.id)), people = live.filter(u => u.id !== S.me).concat(user(S.me));
+  show(head(t ? '修改工作' : '新增工作') + `<form class="db fm" id="fm"><div><label for="ft">工作名稱</label><input id="ft" maxlength="200" required value="${esc(t?.title)}"></div>
+  <div class="comp"><label for="fb">工作內容</label><textarea id="fb">${esc(t?.body)}</textarea></div>
+  <div><b id="pl">交給誰做</b><div class="ppl" role="group" aria-labelledby="pl">${people.map(u => `<label><input type="checkbox" name="as" value="${u.id}" ${t?.assign.includes(u.id) ? 'checked' : ''}>${esc(u.name)}${u.id === S.me ? '（自己）' : ''}</label>`).join('')}</div>
+  <p class="dim">都不選的話，任何人都可以處理，也不會寄通知。${S.admin ? '要加新同事，請按右上角你的名字，選「管理成員」。' : '名單上沒有的人，請找管理者加入。'}</p></div>
+  <div class="two"><div><label for="fd">期限</label><input id="fd" type="date" value="${esc(t?.due)}"></div><div><label for="fp">急迫程度</label><select id="fp"><option>一般</option><option ${t?.priority === '急件' ? 'selected' : ''}>急件</option></select></div></div>
+  <p class="err" role="alert"></p><button class="btn main">${t ? '儲存修改' : '建立工作'}</button></form>`, {kind: 'form'});
+  const f = $('#fm'); comp = composer(f.querySelector('.comp'), $('#fb')); $('#ft').focus(); view.base = snap();
+  f.onsubmit = e => { e.preventDefault(); submit(f, () => ({act: t ? 'edit' : 'new', id: t?.id, title: $('#ft').value, body: $('#fb').value, due: $('#fd').value, priority: $('#fp').value, assign: [...f.querySelectorAll('[name=as]:checked')].map(i => +i.value)}), t ? '已儲存' : '工作已建立'); };
+}
+function members() {
+  show(head('管理成員') + `<div class="db"><form class="fm" id="mf"><label for="ma">加入同事的 EMAIL</label><textarea id="ma" placeholder="可以一次貼很多個，用逗號或換行分開"></textarea><p class="err" role="alert"></p><button class="btn main">加入名單</button><p class="dim">加入後把網址傳給同事，他們用這個 EMAIL 就能登入。系統不會自動寄邀請信。</p></form>
+  <ul class="mb">${S.users.filter(u => !u.off).map(u => `<li><div><b>${esc(u.name)}</b>${u.admin ? ' <span class="st doing">管理者</span>' : ''}<p class="dim">${esc(u.email)}${u.named ? '' : '，還沒登入過'}</p></div>${u.id === S.me ? '' : `<div class="acts"><button class="lk" data-adm="${u.id}" data-to="${u.admin ? '' : 1}">${u.admin ? '取消管理者' : '設為管理者'}</button><button class="lk red" data-off="${u.id}">移除</button></div>`}</li>`).join('')}</ul></div>`, {kind: 'members'});
+  $('#mf').onsubmit = e => { e.preventDefault(); const l = $('#ma').value.split(/[,，;；、\s]+/).filter(Boolean); if (!l.length) return; busy($('#mf .main'), '加入中…', () => act({act: 'members', add: l})).then(() => { members(); toast('已加入名單'); }, x => $('#mf .err').textContent = x.message); };
+  $('.mb').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return; const id = +(b.dataset.adm || b.dataset.off), off = !!b.dataset.off;
+    if (off && !await ask(`移除 ${nm(id)}？對方會立刻被登出，以前的工作紀錄會保留。`, '移除')) return;
+    busy(b, '處理中…', () => act({act: 'members', id, off, admin: !!b.dataset.to})).then(() => { members(); toast('已更新'); }, x => toast(x.message));
+  };
+}
+
+/* ---------- 通知與選單 ---------- */
+function drawNotes() {
+  $('#notes').innerHTML = `<div class="hd"><h2>通知</h2>${S.notifs.some(n => !n.read) ? '<button class="lk" id="ra">全部標為已讀</button>' : ''}</div>` + (S.notifs.map(n => `<button class="nt ${n.read ? '' : 'new'}" ${n.deleted ? 'disabled' : `data-open="${n.task}"`}><b>${esc(nm(n.actor))} ${n.kind === 'new' ? '交給你新工作' : KIND[n.kind]}</b><p>${esc(n.title)}</p>${n.text ? `<p class="dim">${esc(n.text)}</p>` : ''}<small>${when(n.at)}</small></button>`).join('') || '<p class="dim">目前沒有通知</p>');
+}
+function pop(id) { for (const [p, b] of [['notes', 'bell'], ['menu', 'who']]) { const o = p === id && $('#' + p).hidden; $('#' + p).hidden = !o; $('#' + b).setAttribute('aria-expanded', o); } }
+$('#bell').onclick = () => { drawNotes(); pop('notes'); };
+$('#who').onclick = () => { $('#menu').innerHTML = `<h2>${esc(nm(S.me))}</h2><p class="dim">${esc(user(S.me).email)}</p>${S.admin ? '<button class="btn" data-m="members">管理成員</button>' : ''}<button class="btn" data-m="name">修改姓名</button><button class="btn" data-m="out">登出</button>`; pop('menu'); };
+$('#menu').onclick = async e => {
+  const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return; pop();
+  try {
+    if (m === 'members') members();
+    if (m === 'out') { await api('logout').catch(() => {}); S = null; mem.set(''); got.clear(); showLogin(); }
+    if (m === 'name') { const n = await ask('同事看到的名字', '儲存', nm(S.me)); if (n?.trim()) { await act({act: 'name', name: n}); toast('姓名已更新'); } }
+  } catch (x) { toast(x.message); }
+};
+document.addEventListener('click', e => {
+  if (e.target.id === 'ra') return void busy(e.target, '處理中…', () => act({act: 'read'})).catch(x => toast(x.message));
+  const o = e.target.closest('[data-open]'), b = e.target.closest('[data-tab]');
+  if (o) { pop(); openTask(+o.dataset.open, o.dataset.mode); }
+  else if (b) { tab = b.dataset.tab; draw(); $(`[data-tab=${tab}]`).focus(); }
+  else if (e.target.closest('[data-new]')) form();
+  else if (S && e.target.isConnected && !e.target.closest('.pop,.hb')) pop();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S) pop(); });
+$('#add').onclick = () => { pop(); form(); };
+$('#q').oninput = e => { q = e.target.value; draw(); };
+addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
+
+function enter() {
+  if (!S.tasks.some(t => t.status !== 'done' && t.assign.includes(S.me))) tab = S.tasks.some(t => t.creator === S.me) ? 'sent' : 'all'; else tab = 'mine';
+  $('#boot').hidden = $('#login').hidden = true; $('#app').hidden = false; draw(); if (want) { openTask(want); want = 0; }
+}
+async function start() { S = await api('state'); $('#mailow').hidden = !S.mailLow; if (!user(S.me).named) { $('#boot').hidden = true; $('#login').hidden = false; return step('fname'); } enter(); }
+async function boot() {
+  tok = mem.get(); if (!tok) return showLogin();
+  try { await start(); } catch (e) { if (!tok) return showLogin(); $('#boot').innerHTML = `<p>${esc(e.message)}</p><button class="btn">再試一次</button>`; $('#boot button').onclick = () => { $('#boot').textContent = '載入中…'; boot(); }; }
+}
+setInterval(poll, 20000); document.addEventListener('visibilitychange', poll);
+want = Number(new URLSearchParams(location.search).get('t')) || 0; if (top === self) boot();
+
+</script>
+</body>
+</html>
