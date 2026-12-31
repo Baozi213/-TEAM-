@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TLQ0kr8J9ghDe6s5BMKBELH44/FMQ57/BbYPv0obFgw='; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-luqYlIaydxE+W4YYxhb03jBVBf2R39xTHsvatTPmcD8='; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -166,6 +166,7 @@ async function api(op, body) {
 const act = async o => { const r = await api('act', o); use(r.state); return r; };
 function toast(m) { const t = $('#toast'), d = [...document.querySelectorAll('dialog[open]')].pop(); (d || document.body).append(t); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4500); }
 const user = id => S.users.find(u => u.id === id) || {name: '已移除的使用者', email: ''}, nm = id => user(id).name;
+const forMe = t => t.assign.includes(S.me) || !t.assign.length && t.creator !== S.me;   /* 不指定對象＝交給所有人 */
 const task = id => S.tasks.find(t => t.id === id);
 const when = s => s ? s.slice(5, 16).replace('-', '/') : '';
 const URLS = new RegExp('https?:[/][/](?:(?!&#)[^\\s，。、）])+(?:&#38;(?:(?!&#)[^\\s，。、）])+)*', 'g');
@@ -204,7 +205,7 @@ async function poll() {
   try { const r = await api('ver'); if (S && r.ver !== S.ver) await load(); $('#offline').hidden = true; } catch { if (S) $('#offline').hidden = false; } finally { polling = false; }
 }
 function draw() {
-  const has = {mine: t => t.assign.includes(S.me), sent: t => t.creator === S.me, all: () => true};
+  const has = {mine: forMe, sent: t => t.creator === S.me, all: () => true};
   $('#tabs').innerHTML = [['mine', '交給我的'], ['sent', '我發起的'], ['all', '全部']].map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${n} ${S.tasks.filter(t => t.status !== 'done' && has[k](t)).length}</button>`).join('');
   const un = S.notifs.filter(n => !n.read).length; $('#belln').hidden = !un; $('#belln').textContent = un; $('#who').textContent = nm(S.me);
   const k = q.trim().toLowerCase();
@@ -222,7 +223,7 @@ function row(t) {
   const at = [['link', '連結'], ['image', '圖片'], ['audio', '語音'], ['file', '檔案']].filter(([k]) => n(k)).map(([k, x]) => `${x} ${n(k)}`).join('、');
   return `<div class="item ${t.status}"><button class="tick" data-open="${t.id}" data-mode="done" ${!d && !can(t) ? 'disabled title="只有發起人或負責人可以勾稽"' : ''} aria-label="${d ? '已完成，查看' : '回覆完成'}：${esc(t.title)}">${CHECK}</button>
   <div><h3><button class="ti" data-open="${t.id}">${esc(t.title)}</button> ${t.priority === '急件' && !d ? '<span class="st urgent">急件</span>' : ''}</h3>
-  <p class="dim">發起人 ${esc(nm(t.creator))}，${d ? '完成者 ' + esc(nm(t.done_by)) : '負責人 ' + (t.assign.map(i => esc(nm(i))).join('、') || '未指定')}</p>${at ? `<p class="dim">附件：${at}</p>` : ''}</div>
+  <p class="dim">發起人 ${esc(nm(t.creator))}，${d ? '完成者 ' + esc(nm(t.done_by)) : '負責人 ' + (t.assign.map(i => esc(nm(i))).join('、') || '不指定對象')}</p>${at ? `<p class="dim">附件：${at}</p>` : ''}</div>
   <button class="nb" data-open="${t.id}" data-mode="doing"><span class="st ${t.status}">${ST[t.status]}</span>
   <span class="nx">${esc(d ? t.done_note || t.note : t.note)}</span>${!d && t.note ? `<span class="dim">${esc(nm(t.note_by))}，${when(t.note_at)}</span>` : ''}</button>
   <div>${d ? `<span class="dim">${when(t.done_at)} 完成</span>` : t.due ? `<span class="due ${late ? 'late' : ''}">${t.due.slice(5).replace('-', '/')}${late ? '，已逾期' : t.due === S.today ? '，今天到期' : ''}</span>` : '<span class="due dim">未設定</span>'}</div></div>`;
@@ -340,7 +341,7 @@ function openTask(id, mode, quiet) {
   const d = t.status === 'done', own = t.creator === S.me, first = t.updates.filter(u => ['new', 'edit'].includes(u.kind)).map(u => u.id), sc = quiet ? $('#dlg').scrollTop : 0; mode = mode || 'doing';
   show(head(esc(t.title)) + `<div class="db">
   <dl class="facts"><dt>狀態</dt><dd><span class="st ${t.status}">${ST[t.status]}</span> ${t.priority === '急件' ? '<span class="st urgent">急件</span>' : ''}</dd><dt>發起人</dt><dd>${esc(nm(t.creator))}</dd>
-  <dt>負責人</dt><dd>${t.assign.map(i => esc(nm(i))).join('、') || '未指定，任何人都可以處理'}</dd>${d ? `<dt>完成者</dt><dd>${esc(nm(t.done_by))}，${when(t.done_at)}</dd>` : ''}<dt>期限</dt><dd>${t.due ? t.due.replace(/-/g, '/') : '未設定'}</dd></dl>
+  <dt>負責人</dt><dd>${t.assign.map(i => esc(nm(i))).join('、') || '不指定對象，任何人都可以處理'}</dd>${d ? `<dt>完成者</dt><dd>${esc(nm(t.done_by))}，${when(t.done_at)}</dd>` : ''}<dt>期限</dt><dd>${t.due ? t.due.replace(/-/g, '/') : '未設定'}</dd></dl>
   ${t.body || t.atts.some(a => first.includes(a.upd)) ? `<section><h3>工作內容</h3><p class="nx">${rich(t.body)}</p>${atts(t.atts.filter(a => first.includes(a.upd)))}</section>` : ''}
   ${d ? `<section class="box done"><h3>完成回覆</h3><p class="nx">${rich(t.done_note) || '已勾稽完成，沒有填寫說明。'}</p></section>` : ''}
   ${t.note ? `<section class="box ${t.status === 'stuck' ? 'stuck' : ''}"><h3>備註</h3><p class="nx">${rich(t.note)}</p><p class="dim">${esc(nm(t.note_by))}，${when(t.note_at)}</p></section>` : ''}
@@ -350,7 +351,7 @@ function openTask(id, mode, quiet) {
   <div class="acts">${d && (own || t.done_by === S.me) ? '<button class="lk" id="reo">重新開啟這筆工作</button>' : ''}${own && !d ? '<button class="lk" id="ed">修改工作</button>' : ''}${own ? '<button class="lk red" id="del">刪除工作</button>' : ''}</div></div>`, {kind: 'task', id, mode});
   $('#dlg').scrollTop = sc; if (!quiet) mark(id); pics(); const f = $('#rep');
   if (f) {
-    const to = own ? '負責人' : nm(t.creator), quietly = own && !t.assign.some(i => i !== S.me), lab = () => {
+    const to = own ? (t.assign.length ? '負責人' : '所有人') : nm(t.creator), quietly = own && t.assign.length && !t.assign.some(i => i !== S.me), lab = () => {
       const m = view.mode = f.mode.value; $('#rl').textContent = {doing: '目前進度', stuck: '卡住的原因，需要誰協助', done: '完成說明（可不填）'}[m];
       f.querySelector('.btn.main').textContent = {doing: '送出備註', stuck: '回報卡住', done: '確認完成'}[m] + (quietly ? '' : `，並通知${to}`);
     };
@@ -375,12 +376,15 @@ function form(t) {
   const live = S.users.filter(u => !u.off || t?.assign.includes(u.id)), people = live.filter(u => u.id !== S.me).concat(user(S.me));
   show(head(t ? '修改工作' : '新增工作') + `<form class="db fm" id="fm"><div><label for="ft">工作名稱</label><input id="ft" maxlength="200" required value="${esc(t?.title)}"></div>
   <div class="comp"><label for="fb">工作內容</label><textarea id="fb">${esc(t?.body)}</textarea></div>
-  <div><b id="pl">交給誰做</b><div class="ppl" role="group" aria-labelledby="pl">${people.map(u => `<label><input type="checkbox" name="as" value="${u.id}" ${t?.assign.includes(u.id) ? 'checked' : ''}>${esc(u.name)}${u.id === S.me ? '（自己）' : ''}</label>`).join('')}</div>
-  <p class="dim">都不選的話，任何人都可以處理，也不會寄通知。${S.admin ? '要加新同事，請按右上角你的名字，選「管理成員」。' : '名單上沒有的人，請找管理者加入。'}</p></div>
+  <div><b id="pl">交給誰做（必選）</b><div class="ppl" role="group" aria-labelledby="pl">${people.map(u => `<label><input type="checkbox" name="as" value="${u.id}" ${t?.assign.includes(u.id) ? 'checked' : ''}>${esc(u.name)}${u.id === S.me ? '（自己）' : ''}</label>`).join('')}<label><input type="checkbox" name="none" ${t && !t.assign.length ? 'checked' : ''}>不指定對象</label></div>
+  <p class="dim">選「不指定對象」的話，會通知名單上所有人，任何人都可以處理。${S.admin ? '要加新同事，請按右上角你的名字，選「管理成員」。' : '名單上沒有的人，請找管理者加入。'}</p></div>
   <div class="two"><div><label for="fd">期限</label><input id="fd" type="date" value="${esc(t?.due)}"></div><div><label for="fp">急迫程度</label><select id="fp"><option>一般</option><option ${t?.priority === '急件' ? 'selected' : ''}>急件</option></select></div></div>
   <p class="err" role="alert"></p><button class="btn main">${t ? '儲存修改' : '建立工作'}</button></form>`, {kind: 'form'});
   const f = $('#fm'); comp = composer(f.querySelector('.comp'), $('#fb')); $('#ft').focus(); view.base = snap();
-  f.onsubmit = e => { e.preventDefault(); submit(f, () => ({act: t ? 'edit' : 'new', id: t?.id, title: $('#ft').value, body: $('#fb').value, due: $('#fd').value, priority: $('#fp').value, assign: [...f.querySelectorAll('[name=as]:checked')].map(i => +i.value)}), t ? '已儲存' : '工作已建立'); };
+  const as = [...f.querySelectorAll('[name=as]')], none = f.querySelector('[name=none]');   /* 選人和「不指定對象」只能擇一 */
+  f.addEventListener('change', e => { if (!e.target.checked) return; if (e.target === none) as.forEach(i => i.checked = false); else if (as.includes(e.target)) none.checked = false; else return; f.querySelector('.err').textContent = ''; });
+  f.onsubmit = e => { e.preventDefault(); if (!none.checked && !as.some(i => i.checked)) { f.querySelector('.err').textContent = '請選擇負責人；沒有特定對象的話，請選「不指定對象」'; as[0].focus(); return; }
+    submit(f, () => ({act: t ? 'edit' : 'new', id: t?.id, title: $('#ft').value, body: $('#fb').value, due: $('#fd').value, priority: $('#fp').value, assign: [...f.querySelectorAll('[name=as]:checked')].map(i => +i.value)}), t ? '已儲存' : '工作已建立'); };
 }
 function members() {
   show(head('管理成員') + `<div class="db"><form class="fm" id="mf"><label for="ma">加入同事的 EMAIL</label><textarea id="ma" placeholder="可以一次貼很多個，用逗號或換行分開"></textarea><p class="err" role="alert"></p><button class="btn main">加入名單</button><p class="dim">加入後把網址傳給同事，他們用這個 EMAIL 就能登入。系統不會自動寄邀請信。</p></form>
@@ -397,7 +401,7 @@ function members() {
 
 /* ---------- 通知與選單 ---------- */
 function drawNotes() {
-  $('#notes').innerHTML = `<div class="hd"><h2>通知</h2>${S.notifs.some(n => !n.read) ? '<button class="lk" id="ra">全部標為已讀</button>' : ''}</div>` + (S.notifs.map(n => `<button class="nt ${n.read ? '' : 'new'}" ${n.deleted ? 'disabled' : `data-open="${n.task}"`}><b>${esc(nm(n.actor))} ${n.kind === 'new' ? '交給你新工作' : KIND[n.kind]}</b><p>${esc(n.title)}</p>${n.text ? `<p class="dim">${esc(n.text)}</p>` : ''}<small>${when(n.at)}</small></button>`).join('') || '<p class="dim">目前沒有通知</p>');
+  $('#notes').innerHTML = `<div class="hd"><h2>通知</h2>${S.notifs.some(n => !n.read) ? '<button class="lk" id="ra">全部標為已讀</button>' : ''}</div>` + (S.notifs.map(n => `<button class="nt ${n.read ? '' : 'new'}" ${n.deleted ? 'disabled' : `data-open="${n.task}"`}><b>${esc(nm(n.actor))} ${n.kind === 'new' ? (task(n.task)?.assign.length === 0 ? '發出新工作給所有人' : '交給你新工作') : KIND[n.kind]}</b><p>${esc(n.title)}</p>${n.text ? `<p class="dim">${esc(n.text)}</p>` : ''}<small>${when(n.at)}</small></button>`).join('') || '<p class="dim">目前沒有通知</p>');
 }
 function pop(id) { for (const [p, b] of [['notes', 'bell'], ['menu', 'who']]) { const o = p === id && $('#' + p).hidden; $('#' + p).hidden = !o; $('#' + b).setAttribute('aria-expanded', o); } }
 $('#bell').onclick = () => { drawNotes(); pop('notes'); };
@@ -424,7 +428,7 @@ $('#q').oninput = e => { q = e.target.value; draw(); };
 addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
 
 function enter() {
-  if (!S.tasks.some(t => t.status !== 'done' && t.assign.includes(S.me))) tab = S.tasks.some(t => t.creator === S.me) ? 'sent' : 'all'; else tab = 'mine';
+  if (!S.tasks.some(t => t.status !== 'done' && forMe(t))) tab = S.tasks.some(t => t.creator === S.me) ? 'sent' : 'all'; else tab = 'mine';
   $('#boot').hidden = $('#login').hidden = true; $('#app').hidden = false; draw(); if (want) { openTask(want); want = 0; }
 }
 async function start() { S = await api('state'); $('#mailow').hidden = !S.mailLow; if (!user(S.me).named) { $('#boot').hidden = true; $('#login').hidden = false; return step('fname'); } enter(); }
