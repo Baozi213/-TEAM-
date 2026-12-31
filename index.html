@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/KFpSRSvMNlf/PVnWIlst2U2dXRkQZm/YSgjlcjDU80='; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0no1dZi5UK8M/mx4cDBt9sBJJrckxxf7Yf5Fc5rE3EM='; style-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -117,8 +117,7 @@ dialog.big{margin:auto;height:100dvh;width:100vw;padding:12px}.big img{display:b
 <div id="login" hidden>
   <div class="hero"><h1>蔡科森TEAM<br>待辦工作事項</h1></div>
   <div class="lbox">
-    <form id="fmail"><h2>用 EMAIL 登入</h2><label for="lmail">你的 EMAIL</label><input id="lmail" type="email" autocomplete="email" required><button class="btn main">取得驗證碼</button></form>
-    <form id="fcode" hidden><h2>輸入驗證碼</h2><p id="sentto"></p><label for="lcode">6 位數驗證碼</label><input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><button class="btn main">登入</button><button type="button" class="lk" id="back">換一個 EMAIL</button></form>
+    <form id="fmail"><h2>用 EMAIL 登入</h2><label for="lmail">你的 EMAIL</label><input id="lmail" type="email" autocomplete="email" required><button class="btn main">登入</button></form>
     <form id="fname" hidden><h2>第一次使用，請填姓名</h2><label for="lname">同事看到的名字</label><input id="lname" maxlength="40" autocomplete="name" required><button class="btn main">開始使用</button></form>
     <p class="err" id="lerr" role="alert"></p>
   </div>
@@ -149,7 +148,7 @@ const ST = {open: '未開始', doing: '進行中', stuck: '卡住', done: '已�
 const KIND = {new: '發起工作', doing: '回報進度', stuck: '回報卡住', done: '回覆完成', reopen: '重新開啟', edit: '修改內容', del: '刪除工作'};
 const SAFE = {png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', webm: 'audio/webm', m4a: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', aac: 'audio/aac'};
 const CHECK = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6"/></svg></i>';
-let S = null, tab = 'mine', q = '', view = null, comp = null, mail = '', tok = '', noMic = false, want = 0;
+let S = null, tab = 'mine', q = '', view = null, comp = null, tok = '', noMic = false, want = 0;
 const mem = {get() { try { return localStorage.getItem('teamtok') || ''; } catch { return tok; } }, set(v) { tok = v; try { v ? localStorage.setItem('teamtok', v) : localStorage.removeItem('teamtok'); } catch {} }};
 
 async function api(op, body) {
@@ -160,7 +159,7 @@ async function api(op, body) {
       r = JSON.parse(await x.text()); break;
     } catch (e) { if (!n) throw new Error(e instanceof SyntaxError ? '伺服器沒有正常回應，請稍後再試' : '連不上伺服器，請檢查網路後再試一次'); await new Promise(k => setTimeout(k, 800)); }
   }
-  if (r.auth) { mem.set(''); if (S) { S = null; shut(true); showLogin(); $('#lerr').textContent = '登入已過期，請重新登入'; } }
+  if (r.auth) { mem.set(''); if (S) { S = null; shut(true); showLogin(); $('#lerr').textContent = '請重新登入'; } }
   if (r.err) throw new Error(r.err);
   return r;
 }
@@ -187,13 +186,11 @@ function ask(msg, yes, value) {
 }
 
 /* ---------- 登入 ---------- */
-const step = id => { for (const f of ['fmail', 'fcode', 'fname']) $('#' + f).hidden = f !== id; $('#lerr').textContent = ''; $('#' + id + ' input').focus(); };
+const step = id => { for (const f of ['fmail', 'fname']) $('#' + f).hidden = f !== id; $('#lerr').textContent = ''; $('#' + id + ' input').focus(); };
 function showLogin() { $('#boot').hidden = true; $('#login').hidden = false; $('#app').hidden = true; step('fmail'); }
 const lform = (id, txt, fn) => $(id).onsubmit = e => { e.preventDefault(); $('#lerr').textContent = ''; busy($(id + ' .main'), txt, fn).catch(x => $('#lerr').textContent = x.message); };
-lform('#fmail', '寄送中…', async () => { const r = await api('code', {email: $('#lmail').value}); mail = r.email; step('fcode'); $('#lcode').value = ''; $('#sentto').textContent = `驗證碼已寄到 ${mail}，10 分鐘內有效。沒收到的話，請看一下垃圾郵件。`; });
-lform('#fcode', '登入中…', async () => { const r = await api('login', {email: mail, code: $('#lcode').value}); mem.set(r.tok); await start(); });
+lform('#fmail', '登入中…', async () => { const r = await api('login', {email: $('#lmail').value}); mem.set(r.tok); await start(); });
 lform('#fname', '儲存中…', async () => { const r = await api('act', {act: 'name', name: $('#lname').value}); use(r.state); enter(); });
-$('#back').onclick = () => step('fmail');
 
 /* ---------- 清單 ---------- */
 function use(s) {
